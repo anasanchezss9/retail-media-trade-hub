@@ -1,0 +1,158 @@
+# Arquitetura do Retail Media & Trade Hub, a mesma da aba "Arquitetura" do app
+# (src/src/pages/Architecture.jsx), reduzida ao que esta demo roda de verdade.
+# Formato em docs/metadados.md, seção "Arquitetura".
+
+titulo: Arquitetura da solução
+subtitulo: >-
+  Retail Media e Trade Marketing sobre o lakehouse do varejista: um Genie Agent
+  responde em português e o mesmo dado alimenta o app, o Genie One e os
+  dashboards, governado pelo Unity Catalog.
+
+principal:
+  titulo: O que está rodando nesta demo
+  descricao: >-
+    App React servido por FastAPI no Databricks Apps. O chat chama o Genie
+    Agent pela Conversation API; as demais telas usam os mesmos dados
+    fictícios que estão nas tabelas gold.
+
+  nos:
+    - id: navegador
+      icone: "🌐"
+      nome: Time de mídia e trade
+      detalhe: Navegador · SSO
+      cor: azul
+      papel: >-
+        Quem vende mídia e cuida do trade abre o app pelo navegador com o login
+        corporativo e conversa com o Genie em português.
+
+    - id: app
+      icone: "⚡"
+      nome: Databricks App
+      detalhe: React + FastAPI
+      cor: laranja
+      papel: >-
+        Serve as oito telas da demo e faz a ponte com o Genie: abre a conversa,
+        acompanha o status, busca o resultado da query e manda o feedback.
+      recursos:
+        - tipo: app
+          nome: retail-media-trade-hub
+
+    - id: genie
+      icone: "✨"
+      nome: Genie Agent
+      detalhe: Retail Media & Trade Marketing
+      cor: roxo
+      pills: [instruções em português, SQL certificado]
+      papel: >-
+        Traduz a pergunta em SQL com as definições de negócio do varejista
+        (iROAS, lift, ocupação, saldo de verba) e explica o resultado. É o mesmo
+        agente que o time usa no Genie One.
+      recursos:
+        - tipo: genie
+          id: 01f1df9f87241adfaadf2a3b07dd949e
+
+    - id: warehouse
+      icone: "🏎️"
+      nome: SQL Warehouse Serverless
+      detalhe: DBSQL
+      cor: vermelho
+      papel: Executa o SQL que o Genie gera, sem cluster para administrar.
+      recursos:
+        - tipo: warehouse
+          id: 9fc569e6e984dcde
+          rotulo: Serverless Starter Warehouse
+
+    - id: uc
+      icone: "🏛️"
+      nome: Unity Catalog
+      detalhe: field_toolbox_catalog.retail_media_trade
+      cor: verde
+      papel: >-
+        Guarda as dez tabelas gold comentadas (campanhas, formatos, série diária
+        teste vs controle, inventário, acordos de trade, auditorias) e controla
+        quem pode consultar.
+      recursos:
+        - tipo: schema
+          nome: field_toolbox_catalog.retail_media_trade
+          rotulo: Schema com as tabelas gold e o Volume dos arquivos brutos
+        - tipo: tabela
+          nome: field_toolbox_catalog.retail_media_trade.campanhas
+          rotulo: Uma linha por campanha, com investimento, lift e venda incremental
+
+  camadas:
+    - nos: [navegador, app]
+      ligacao: {simbolo: "→", rotulo: HTTPS + OAuth}
+      seta_abaixo: Conversation API
+    - nos: [genie, warehouse]
+      ligacao: {simbolo: "→", rotulo: SQL gerado}
+      seta_abaixo: true
+    - nos: [uc]
+
+  componentes_titulo: Componentes Databricks usados
+  componentes:
+    - nome: Databricks Apps
+      descricao: Hospeda o React e o FastAPI com SSO e service principal próprio
+      peca: app
+      recursos:
+        - tipo: app
+          nome: retail-media-trade-hub
+    - nome: Genie
+      descricao: Genie Agent com instruções, exemplos de SQL e perguntas sugeridas
+      peca: genie
+      recursos:
+        - tipo: genie
+          id: 01f1df9f87241adfaadf2a3b07dd949e
+    - nome: DBSQL
+      descricao: Warehouse serverless que executa as consultas
+      peca: warehouse
+      recursos:
+        - tipo: warehouse
+          id: 9fc569e6e984dcde
+    - nome: Unity Catalog
+      descricao: Tabelas gold comentadas e permissões
+      peca: uc
+      recursos:
+        - tipo: schema
+          nome: field_toolbox_catalog.retail_media_trade
+    - nome: Unity Catalog Volumes
+      descricao: Arquivos JSON que geram as tabelas gold
+      recursos:
+        - tipo: volume
+          nome: field_toolbox_catalog.retail_media_trade.raw
+
+alternativas:
+  titulo: Para onde a solução cresce
+  subtitulo: As telas que hoje usam dados fictícios no app e o desenho de produção.
+  vistas:
+    - titulo: Arquitetura de produção
+      icone: "🏗️"
+      tag: REFERÊNCIA · não roda nesta demo
+      cor: cinza
+      descricao: >-
+        Vendas do PDV, cartão de fidelidade, app do varejista e a operação de
+        mídia entram por Lakeflow Connect; Delta Sharing e Clean Rooms trocam
+        dados com a operadora de mídia e com a indústria; Agent Bricks planeja
+        mídia; Model Serving mede lift e lookalike. Planejador, audiências,
+        auditoria por foto e Clean Room aparecem no app só como telas
+        simuladas.
+      fluxo:
+        - icone: "🛒"
+          nome: PDV, fidelidade, app
+        - icone: "🔄"
+          nome: Lakeflow Connect
+        - icone: "🏛️"
+          nome: Unity Catalog (gold)
+        - icone: "✨"
+          nome: Genie, Apps, Agent Bricks
+        - icone: "🤝"
+          nome: Delta Sharing e Clean Rooms
+      componentes:
+        - nome: Lakeflow Connect
+          descricao: Ingestão gerenciada de ERP, PDV e plataforma de mídia
+        - nome: Agent Bricks
+          descricao: Agente planejador de mídia com funções do UC como ferramentas
+        - nome: Delta Sharing
+          descricao: Resultados para a indústria sem cópia de arquivo
+      quando_usar: >-
+        quando o cliente quer sair do piloto de Genie e levar mensuração,
+        audiências e portal do fornecedor para produção.
